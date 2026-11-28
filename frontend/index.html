@@ -7,9 +7,12 @@
     <title>DevFlow</title>
 </head>
 <body>
+    <div class="container-title" align="center">
     <h1 class="title">DevFlow — Gestão de Projetos</h1>
-
+    </div>
     <div id="mensagem" class="mensagem"></div>
+   
+    <div class="container-form" align="center">
     <form id="form-projeto" class="form-projeto">
         <input type="hidden" id="id-projeto">
         <input type="text" id="codigo" placeholder="Código do Projeto" required>
@@ -17,10 +20,10 @@
         <textarea id="descricao" placeholder="Descrição do Projeto" required></textarea>
         <input type="number" id="orcamento" step="0.01" placeholder="Orçamento do Projeto" required>
         <input type="text" id="chave-acesso" placeholder="Chave de Acesso" required>
-        <button type="submit" id="btn-salvar">Salvar Projeto</button>
-        <button type="button" id="btn-cancelar">Cancelar</button>
+        <button type="submit" class="btn-salvar" id="btn-salvar">Salvar Projeto</button>
+        <button type="button" class="btn-cancelar" id="btn-cancelar">Cancelar</button>
     </form>
-
+    </div>
     <table>
         <thead>
             <tr>
