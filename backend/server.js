@@ -55,6 +55,19 @@ app.put('/projetos/:id', async (req, res) => {
  }
 });
 
+app.delete('/projetos/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const [result] = await db.execute('DELETE FROM projetos WHERE id = ?', [id]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Projeto não encontrado' });
+    }
+    res.status(200).json({ message: 'Projeto excluído com sucesso' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`Servidor rodando na porta ${PORT}`);

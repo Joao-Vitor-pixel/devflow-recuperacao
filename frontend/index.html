@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css"> 
+    <title>DevFlow</title>
+</head>
+<body>
+    <h1 class="title">DevFlow — Gestão de Projetos</h1>
+
+    <div id="mensagem" class="mensagem"></div>
+    <form id="form-projeto" class="form-projeto">
+        <input type="hidden" id="id-projeto">
+        <input type="text" id="codigo" placeholder="Código do Projeto" required>
+        <input type="text" id="titulo" placeholder="Título do Projeto" required>
+        <textarea id="descricao" placeholder="Descrição do Projeto" required></textarea>
+        <input type="number" id="orcamento" step="0.01" placeholder="Orçamento do Projeto" required>
+        <input type="text" id="chave-acesso" placeholder="Chave de Acesso" required>
+        <button type="submit" id="btn-salvar">Salvar Projeto</button>
+        <button type="button" id="btn-cancelar">Cancelar</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Título</th>
+                <th>Descrição</th>
+                <th>Orçamento</th>
+                <th>Chave de Acesso</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody id="tabela-projetos">
+            
+        </tbody>
+    </table>
+
+    <script src="script.js"></script>
+</body>
+</html>
