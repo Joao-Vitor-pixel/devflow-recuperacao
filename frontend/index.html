@@ -18,12 +18,28 @@
         <input type="text" id="codigo" placeholder="Código do Projeto" required>
         <input type="text" id="titulo" placeholder="Título do Projeto" required>
         <textarea id="descricao" placeholder="Descrição do Projeto" required></textarea>
+        <span id="contador-descricao">0/140</span>
         <input type="number" id="orcamento" step="0.01" placeholder="Orçamento do Projeto" required>
-        <input type="text" id="chave-acesso" placeholder="Chave de Acesso" required>
+        <div class="campo-chave">
+        <input type="password" id="chave-acesso" placeholder="Chave de Acesso" required>
+        <button type="button" id="btn-revelar-chave" class="btn-revelar-chave">Revelar chave</button>
+        </div>
+        <span id="forca-chave" class="forca-chave">Força: -</span>
         <button type="submit" class="btn-salvar" id="btn-salvar">Salvar Projeto</button>
         <button type="button" class="btn-cancelar" id="btn-cancelar">Cancelar</button>
     </form>
     </div>
+
+    <div id="resumo-orcamento" class="resumo-orcamento">
+        <p>total alocado: <span id="total-orcamento">R$ 0,00</span></p>
+        <p>Saldo disponível: <span id="saldo-orcamento">R$ 5.000,00</span></p>
+        <div id="alerta-orcamento" class="alerta-orcamento">
+            Atenção: o orçamento atingiu ou ultrapassou 80% do limite!
+        </div>
+    </div>
+
+
+
     <table>
         <thead>
             <tr>

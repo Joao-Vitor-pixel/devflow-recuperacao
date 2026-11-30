@@ -10,8 +10,22 @@ const inputChaveAcesso = document.getElementById('chave-acesso');
 
 const btnSalvar = document.getElementById('btn-salvar');
 const btnCancelar = document.getElementById('btn-cancelar');
+const btnRevelarChave = document.getElementById('btn-revelar-chave');
+const forcaChaveEl = document.getElementById('forca-chave');
 const mensagem = document.getElementById('mensagem');
 const tabelaProjetos = document.getElementById('tabela-projetos');
+
+const contadorDescricaoEl = document.getElementById('contador-descricao');
+
+const LimiteOrcamento = 5000;
+const totalOrcamentoEl = document.getElementById('total-orcamento');
+const saldoOrcamentoEl = document.getElementById('saldo-orcamento');
+const alertaOrcamentoEl = document.getElementById('alerta-orcamento');
+
+const submitBtn = form ? form.querySelector('[type="submit"]') : btnSalvar;
+
+let projetosCarregados = [];
+let antiSpamAtivo = false;
 
 function exibirMensagem(texto, tipo) {
     mensagem.textContent = texto;
@@ -23,11 +37,92 @@ function exibirMensagem(texto, tipo) {
     }, 4000);
 }
 
+function atualizarResumoOrcamento(projetos) {
+    const totalAlocado = (projetos || []).reduce((acc, projeto) => {
+        const valor = parseFloat(projeto.orcamento);
+        return acc + (Number.isNaN(valor) ? 0 : valor);
+    }, 0);
+
+    const saldoDisponivel = LimiteOrcamento - totalAlocado;
+
+    if (totalOrcamentoEl) {
+        totalOrcamentoEl.textContent = `R$ ${totalAlocado.toFixed(2).replace('.', ',')}`;
+    }
+    if (saldoOrcamentoEl) {
+        saldoOrcamentoEl.textContent = `R$ ${saldoDisponivel.toFixed(2).replace('.', ',')}`;
+    }
+
+    if (alertaOrcamentoEl) {
+        if (totalAlocado >= LimiteOrcamento * 0.8) {
+            alertaOrcamentoEl.classList.add('visivel');
+        } else {
+            alertaOrcamentoEl.classList.remove('visivel');
+        }
+    }
+}
+
+function atualizarContadorDescricao() {
+    const tamanho = inputDescricao ? inputDescricao.value.length : 0;
+    const restantes = Math.max(0, 140 - tamanho);
+
+    if (contadorDescricaoEl) {
+        contadorDescricaoEl.textContent = `${tamanho}/140 (${restantes} restantes)`;
+    }
+
+    if (submitBtn && !antiSpamAtivo) {
+        submitBtn.disabled = tamanho === 0 || tamanho > 140;
+    }
+}
+
+function esconderChave() {
+    if (inputChaveAcesso) {
+        inputChaveAcesso.type = 'password';
+    }
+}
+
+function atualizarForcaChave() {
+    if (!inputChaveAcesso || !forcaChaveEl) return;
+
+    const tamanho = inputChaveAcesso.value.length;
+    forcaChaveEl.classList.remove('fraca', 'media', 'forte');
+
+    if (tamanho >= 12) {
+        forcaChaveEl.textContent = 'Força: Forte';
+        forcaChaveEl.classList.add('forte');
+    } else if (tamanho >= 8) {
+        forcaChaveEl.textContent = 'Força: Média';
+        forcaChaveEl.classList.add('media');
+    } else if (tamanho >= 4) {
+        forcaChaveEl.textContent = 'Força: Fraca';
+        forcaChaveEl.classList.add('fraca');
+    } else {
+        forcaChaveEl.textContent = 'Força: —';
+    }
+}
+
+if (btnRevelarChave && inputChaveAcesso) {
+    btnRevelarChave.addEventListener('mousedown', () => {
+        inputChaveAcesso.type = 'text';
+    });
+    btnRevelarChave.addEventListener('mouseup', esconderChave);
+    btnRevelarChave.addEventListener('mouseleave', esconderChave);
+}
+
+if (inputChaveAcesso) {
+    inputChaveAcesso.addEventListener('input', atualizarForcaChave);
+}
+
+if (inputDescricao) {
+    inputDescricao.addEventListener('input', atualizarContadorDescricao);
+}
+
 async function carregarProjetos() {
     try {
         const response = await fetch(API_URL);
         const projetos = await response.json();
         if (response.ok) {
+            projetosCarregados = projetos;
+            atualizarResumoOrcamento(projetos);
             tabelaProjetos.innerHTML = '';
             projetos.forEach(projeto => {
                 const row = tabelaProjetos.insertRow();
@@ -38,27 +133,29 @@ async function carregarProjetos() {
                 row.insertCell(4).textContent = projeto.chave_acesso;
                 row.insertCell(5).innerHTML = `<button class="btn-editar" data-id="${projeto.id}">Editar</button>
                 <button class="btn-excluir" data-id="${projeto.id}">Excluir</button>`;
-                row.querySelector('.btn-editar').addEventListener('click',  () => editarProjeto(projeto));
+                row.querySelector('.btn-editar').addEventListener('click', () => editarProjeto(projeto));
                 row.querySelector('.btn-excluir').addEventListener('click', () => excluirProjeto(projeto.id));
             });
-        }else {
+        } else {
             throw new Error(projetos.error || 'Erro ao carregar projetos');
-         }
-
+        }
     } catch (error) {
         exibirMensagem(error.message, 'erro');
-    }};
+    }
+}
 
-    document.addEventListener('DOMContentLoaded', carregarProjetos);
-
-const submitBtn = form.querySelector('[type="submit"]');
+document.addEventListener('DOMContentLoaded', () => {
+    atualizarContadorDescricao();
+    atualizarForcaChave();
+    carregarProjetos();
+});
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
     const id = inputId.value.trim();
     const orcamentoNum = parseFloat(inputOrcamento.value);
-    
+
     const dadosProjeto = {
         codigo: inputCodigoProjeto.value.trim(),
         titulo: inputTituloProjeto.value.trim(),
@@ -71,18 +168,44 @@ form.addEventListener('submit', async (event) => {
         exibirMensagem('Preencha código e título do projeto.', 'erro');
         return;
     }
-    
+
+    if (dadosProjeto.descricao.length === 0 || dadosProjeto.descricao.length > 140) {
+        exibirMensagem('A descrição deve ter entre 1 e 140 caracteres.', 'erro');
+        return;
+    }
+
+    if (
+        dadosProjeto.orcamento === null ||
+        Number.isNaN(dadosProjeto.orcamento) ||
+        dadosProjeto.orcamento <= 0
+    ) {
+        exibirMensagem('Informe um orçamento maior que zero.', 'erro');
+        return;
+    }
+
+    const totalOutrosProjetos = projetosCarregados.reduce((acc, p) => {
+        if (id && String(p.id) === String(id)) return acc;
+        const valor = parseFloat(p.orcamento);
+        return acc + (Number.isNaN(valor) ? 0 : valor);
+    }, 0);
+
+    const saldoDisponivelParaProjeto = LimiteOrcamento - totalOutrosProjetos;
+
+    if (dadosProjeto.orcamento > saldoDisponivelParaProjeto) {
+        exibirMensagem('O orçamento excede o saldo disponível.', 'erro');
+        return;
+    }
+
     const metodo = id ? 'PUT' : 'POST';
     const url = id ? `${API_URL}/${id}` : API_URL;
-    
 
-    if (submitBtn){ 
+    if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Salvando...';
-        }
-    
+    }
+
     let AntiSpam = false;
-    
+
     try {
         const response = await fetch(url, {
             method: metodo,
@@ -105,30 +228,30 @@ form.addEventListener('submit', async (event) => {
         }
 
         exibirMensagem(id ? 'Projeto atualizado com sucesso!' : 'Projeto salvo com sucesso!', 'sucesso');
-       
+
         resetForm();
         await carregarProjetos();
 
         AntiSpam = true;
+        antiSpamAtivo = true;
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.textContent = 'Aguarde 3s...';
         }
         setTimeout(() => {
+            antiSpamAtivo = false;
             if (submitBtn) {
-                submitBtn.disabled = false;
                 submitBtn.textContent = inputId.value.trim() ? 'Atualizar' : 'Salvar';
             }
+            atualizarContadorDescricao();
         }, 3000);
-
-
     } catch (err) {
         console.error('Erro na requisição:', err);
         exibirMensagem('Erro de conexão ao salvar projeto.', 'erro');
     } finally {
         if (!AntiSpam && submitBtn) {
-            submitBtn.disabled = false;
             submitBtn.textContent = id ? 'Atualizar' : 'Salvar';
+            atualizarContadorDescricao();
         }
     }
 });
@@ -136,14 +259,20 @@ form.addEventListener('submit', async (event) => {
 function resetForm() {
     form.reset();
     inputId.value = '';
-    submitBtn.textContent = 'Salvar';
-    if (btnCancelar){ 
+    if (submitBtn) {
+        submitBtn.textContent = 'Salvar';
+    }
+    if (btnCancelar) {
         btnCancelar.style.display = 'none';
     }
-}if (btnCancelar) {
+    esconderChave();
+    atualizarContadorDescricao();
+    atualizarForcaChave();
+}
+
+if (btnCancelar) {
     btnCancelar.addEventListener('click', resetForm);
-       
-    };
+}
 
 function editarProjeto(projeto) {
     inputId.value = projeto.id;
@@ -153,20 +282,24 @@ function editarProjeto(projeto) {
     inputOrcamento.value = projeto.orcamento;
     inputChaveAcesso.value = projeto.chave_acesso;
 
-    if(submitBtn){
+    if (submitBtn) {
         submitBtn.textContent = 'Atualizar';
     }
 
     if (btnCancelar) {
         btnCancelar.style.display = 'inline-block';
-    } 
+    }
 
+    esconderChave();
+    atualizarContadorDescricao();
+    atualizarForcaChave();
     inputTituloProjeto.focus();
 }
 
 async function excluirProjeto(id) {
-    if (!confirm('Tem certeza que deseja excluir este projeto?'))
+    if (!confirm('Tem certeza que deseja excluir este projeto?')) {
         return;
+    }
     try {
         const response = await fetch(`${API_URL}/${id}`, {
             method: 'DELETE'
@@ -176,7 +309,7 @@ async function excluirProjeto(id) {
             resultado = await response.json();
         } catch {
             resultado = {};
-        } 
+        }
         if (!response.ok) {
             exibirMensagem(resultado.error || 'Erro ao excluir projeto', 'erro');
             return;
