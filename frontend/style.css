@@ -184,3 +184,57 @@ tbody tr:hover {
 .alerta-orcamento.visivel {
     display: block;
 }
+
+.btn-tema {
+    margin: 12px 20px;
+    padding: 8px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #111827;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-tema:hover {
+    background-color: #e5e7eb;
+}
+
+body.modo-escuro {
+    background-color: #121212;
+    color: #f3f4f6;
+}
+
+body.modo-escuro .title,
+body.modo-escuro .form-projeto,
+body.modo-escuro .resumo-orcamento,
+body.modo-escuro th {
+    background-color: #1e1e1e;
+    color: #f3f4f6;
+    border-color: #333333;
+}
+
+body.modo-escuro input,
+body.modo-escuro textarea {
+    background-color: #262626;
+    color: #f3f4f6;
+    border-color: #404040;
+}
+
+body.modo-escuro td {
+    border-bottom-color: #2f2f2f;
+}
+
+body.modo-escuro tbody tr:hover {
+    background-color: #1f1f1f;
+}
+
+body.modo-escuro .btn-tema {
+    background-color: #262626;
+    color: #f3f4f6;
+    border-color: #4b5563;
+}
+
+body.modo-escuro .btn-tema:hover {
+    background-color: #374151;
+}

@@ -14,6 +14,7 @@ const btnRevelarChave = document.getElementById('btn-revelar-chave');
 const forcaChaveEl = document.getElementById('forca-chave');
 const mensagem = document.getElementById('mensagem');
 const tabelaProjetos = document.getElementById('tabela-projetos');
+const btnTema = document.getElementById('btn-tema');
 
 const contadorDescricaoEl = document.getElementById('contador-descricao');
 
@@ -60,6 +61,18 @@ function atualizarResumoOrcamento(projetos) {
         }
     }
 }
+function atualizarTextoBotaoTema(){
+    if (!btnTema) return;
+    const escuroAtivo = document.body.classList.contains('modo-escuro');
+    btnTema.textContent = escuroAtivo ? 'Modo Claro' : 'Modo Escuro';                                                                                       
+}
+if (btnTema) {
+    btnTema.addEventListener('click', ()=> {
+        document.body.classList.toggle('modo-escuro');
+        atualizarTextoBotaoTema();
+    });
+}
+
 
 function atualizarContadorDescricao() {
     const tamanho = inputDescricao ? inputDescricao.value.length : 0;
@@ -148,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
     atualizarContadorDescricao();
     atualizarForcaChave();
     carregarProjetos();
+    atualizarTextoBotaoTema();
 });
 
 form.addEventListener('submit', async (event) => {
