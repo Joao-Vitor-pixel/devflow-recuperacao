@@ -23,10 +23,22 @@ const totalOrcamentoEl = document.getElementById('total-orcamento');
 const saldoOrcamentoEl = document.getElementById('saldo-orcamento');
 const alertaOrcamentoEl = document.getElementById('alerta-orcamento');
 
+const seletorDuracaoPomodoro = document.getElementById('seletor-duracao-pomodoro');
+const pomodoroDisplayEl = document.getElementById('pomodoro-display');
+const pomodoroCiclosEl = document.getElementById('pomodoro-ciclos');
+const btnPomodoroIniciar = document.getElementById('btn-iniciar');
+const btnPomodoroPausar = document.getElementById('btn-pausar');
+const btnPomodoroResetar = document.getElementById('btn-resetar');
+
 const submitBtn = form ? form.querySelector('[type="submit"]') : btnSalvar;
 
+const DURACAO_PADRAO_POMODORO = 25 * 60;
 let projetosCarregados = [];
 let antiSpamAtivo = false;
+let duracaoConfigurada = DURACAO_PADRAO_POMODORO;
+let tempoRestante = duracaoConfigurada;
+let intervaloPomodoro = null;
+let ciclosConcluidos = 0;
 
 function exibirMensagem(texto, tipo) {
     mensagem.textContent = texto;
@@ -61,18 +73,19 @@ function atualizarResumoOrcamento(projetos) {
         }
     }
 }
-function atualizarTextoBotaoTema(){
+
+function atualizarTextoBotaoTema() {
     if (!btnTema) return;
     const escuroAtivo = document.body.classList.contains('modo-escuro');
-    btnTema.textContent = escuroAtivo ? 'Modo Claro' : 'Modo Escuro';                                                                                       
+    btnTema.textContent = escuroAtivo ? 'Modo Claro' : 'Modo Escuro';
 }
+
 if (btnTema) {
-    btnTema.addEventListener('click', ()=> {
+    btnTema.addEventListener('click', () => {
         document.body.classList.toggle('modo-escuro');
         atualizarTextoBotaoTema();
     });
 }
-
 
 function atualizarContadorDescricao() {
     const tamanho = inputDescricao ? inputDescricao.value.length : 0;
@@ -111,6 +124,82 @@ function atualizarForcaChave() {
     } else {
         forcaChaveEl.textContent = 'Força: —';
     }
+}
+
+function formatarTempo(segundos) {
+    const minutos = Math.floor(segundos / 60);
+    const segs = segundos % 60;
+    return `${String(minutos).padStart(2, '0')}:${String(segs).padStart(2, '0')}`;
+}
+
+function atualizarDisplayPomodoro() {
+    if (pomodoroDisplayEl) {
+        pomodoroDisplayEl.textContent = formatarTempo(tempoRestante);
+    }
+    if (pomodoroCiclosEl) {
+        pomodoroCiclosEl.textContent = `Ciclos concluídos: ${ciclosConcluidos}`;
+    }
+}
+
+function pararIntervaloPomodoro() {
+    if (intervaloPomodoro !== null) {
+        clearInterval(intervaloPomodoro);
+        intervaloPomodoro = null;
+    }
+}
+
+function aplicarDuracaoSelecionada() {
+    const segundos = seletorDuracaoPomodoro ? parseInt(seletorDuracaoPomodoro.value, 10) : DURACAO_PADRAO_POMODORO;
+    duracaoConfigurada = Number.isNaN(segundos) || segundos <= 0 ? DURACAO_PADRAO_POMODORO : segundos;
+    pararIntervaloPomodoro();
+    tempoRestante = duracaoConfigurada;
+    atualizarDisplayPomodoro();
+}
+
+function iniciarPomodoro() {
+    if (intervaloPomodoro !== null) return;
+
+    if (tempoRestante <= 0) {
+        tempoRestante = duracaoConfigurada;
+        atualizarDisplayPomodoro();
+    }
+
+    intervaloPomodoro = setInterval(() => {
+        if (tempoRestante > 0) {
+            tempoRestante -= 1;
+            atualizarDisplayPomodoro();
+        }
+
+        if (tempoRestante <= 0) {
+            pararIntervaloPomodoro();
+            ciclosConcluidos += 1;
+            atualizarDisplayPomodoro();
+            exibirMensagem('Ciclo Pomodoro concluído! Faça uma pausa.', 'sucesso');
+        }
+    }, 1000);
+}
+
+function pausarPomodoro() {
+    pararIntervaloPomodoro();
+}
+
+function resetarPomodoro() {
+    pararIntervaloPomodoro();
+    tempoRestante = duracaoConfigurada;
+    atualizarDisplayPomodoro();
+}
+
+if (seletorDuracaoPomodoro) {
+    seletorDuracaoPomodoro.addEventListener('change', aplicarDuracaoSelecionada);
+}
+if (btnPomodoroIniciar) {
+    btnPomodoroIniciar.addEventListener('click', iniciarPomodoro);
+}
+if (btnPomodoroPausar) {
+    btnPomodoroPausar.addEventListener('click', pausarPomodoro);
+}
+if (btnPomodoroResetar) {
+    btnPomodoroResetar.addEventListener('click', resetarPomodoro);
 }
 
 if (btnRevelarChave && inputChaveAcesso) {
@@ -160,8 +249,16 @@ async function carregarProjetos() {
 document.addEventListener('DOMContentLoaded', () => {
     atualizarContadorDescricao();
     atualizarForcaChave();
-    carregarProjetos();
     atualizarTextoBotaoTema();
+    if (seletorDuracaoPomodoro) {
+        const segundos = parseInt(seletorDuracaoPomodoro.value, 10);
+        if (!Number.isNaN(segundos) && segundos > 0) {
+            duracaoConfigurada = segundos;
+            tempoRestante = segundos;
+        }
+    }
+    atualizarDisplayPomodoro();
+    carregarProjetos();
 });
 
 form.addEventListener('submit', async (event) => {

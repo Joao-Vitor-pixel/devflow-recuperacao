@@ -1,15 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
 
-body{
+body {
     margin: 0;
     padding: 0;
     font-family: "Inter", sans-serif;
 }
-.container-title{
+
+.container-title {
     width: 100%;
+    display: flex;
+    justify-content: center;
 }
-.title{
-    width: 35%;
+
+.title {
+    min-width: 35%;
     height: 50px;
     align-content: center;
     font-size: 25px;
@@ -19,18 +23,16 @@ body{
     border-right: 2px solid #e0e0e0;
     box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
     border-radius: 8px;
-    
 }
 
-.container-form{
+.container-form {
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-    
 }
 
-.form-projeto{
+.form-projeto {
     width: 45%;
     min-height: 50vh;
     display: flex;
@@ -46,7 +48,7 @@ body{
     border-radius: 8px;
 }
 
-input{
+input {
     width: 80%;
     height: 40px;
     margin-bottom: 20px;
@@ -54,19 +56,80 @@ input{
     border: 1px solid #e0e0e0;
     border-radius: 4px;
     font-size: 16px;
+    box-sizing: border-box;
 }
 
-textarea{
+textarea {
     width: 80%;
     height: 100px;
-    margin-bottom: 20px;
+    margin-bottom: 8px;
     padding: 10px;
     border: 1px solid #e0e0e0;
     border-radius: 4px;
     font-size: 16px;
+    box-sizing: border-box;
 }
 
-.btn-salvar{
+#contador-descricao {
+    width: 80%;
+    text-align: right;
+    font-size: 13px;
+    color: #555555;
+    margin-bottom: 16px;
+}
+
+.campo-chave {
+    width: 80%;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.campo-chave input {
+    width: 100%;
+    margin-bottom: 0;
+}
+
+.btn-revelar-chave {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: #111827;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-revelar-chave:hover {
+    background-color: #e5e7eb;
+}
+
+.forca-chave {
+    width: 80%;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #6b7280;
+}
+
+.forca-chave.fraca {
+    color: #dc2626;
+}
+
+.forca-chave.media {
+    color: #d97706;
+}
+
+.forca-chave.forte {
+    color: #16a34a;
+}
+
+.btn-salvar {
     width: 25%;
     height: 40px;
     background-color: #4CAF50;
@@ -77,11 +140,16 @@ textarea{
     cursor: pointer;
 }
 
-.btn-salvar:hover{
+.btn-salvar:hover {
     background-color: #45a049;
 }
 
-.btn-cancelar{
+.btn-salvar:disabled {
+    background-color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.btn-cancelar {
     width: 25%;
     height: 40px;
     margin-top: 10px;
@@ -91,14 +159,14 @@ textarea{
     border-radius: 4px;
     font-size: 16px;
     cursor: pointer;
-    display:none;
+    display: none;
 }
 
-.btn-cancelar:hover{
+.btn-cancelar:hover {
     background-color: #d32f2f;
 }
 
-table{
+table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
@@ -168,6 +236,7 @@ tbody tr:hover {
     background-color: #f5f5f5;
     border-radius: 8px;
     box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
 }
 
 .alerta-orcamento {
@@ -185,6 +254,79 @@ tbody tr:hover {
     display: block;
 }
 
+.pomodoro-box {
+    width: 45%;
+    margin: 20px auto 0 auto;
+    padding: 20px;
+    background-color: #f5f5f5;
+    border-bottom: 2px solid #e0e0e0;
+    border-right: 2px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.pomodoro-box h2 {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.pomodoro-display {
+    font-size: 40px;
+    font-weight: 700;
+    margin: 12px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.pomodoro-acoes {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.pomodoro-acoes button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: white;
+}
+
+#btn-iniciar {
+    background-color: #4CAF50;
+}
+
+#btn-iniciar:hover {
+    background-color: #45a049;
+}
+
+#btn-pausar {
+    background-color: #f59e0b;
+}
+
+#btn-pausar:hover {
+    background-color: #d97706;
+}
+
+#btn-resetar {
+    background-color: #6b7280;
+}
+
+#btn-resetar:hover {
+    background-color: #4b5563;
+}
+
+.pomodoro-ciclos {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
 .btn-tema {
     margin: 12px 20px;
     padding: 8px 14px;
@@ -194,6 +336,7 @@ tbody tr:hover {
     color: #111827;
     font-weight: 600;
     cursor: pointer;
+    position: fixed;
 }
 
 .btn-tema:hover {
@@ -208,6 +351,7 @@ body.modo-escuro {
 body.modo-escuro .title,
 body.modo-escuro .form-projeto,
 body.modo-escuro .resumo-orcamento,
+body.modo-escuro .pomodoro-box,
 body.modo-escuro th {
     background-color: #1e1e1e;
     color: #f3f4f6;
@@ -219,6 +363,20 @@ body.modo-escuro textarea {
     background-color: #262626;
     color: #f3f4f6;
     border-color: #404040;
+}
+
+body.modo-escuro #contador-descricao {
+    color: #d1d5db;
+}
+
+body.modo-escuro .btn-revelar-chave {
+    background-color: #262626;
+    color: #f3f4f6;
+    border-color: #4b5563;
+}
+
+body.modo-escuro .btn-revelar-chave:hover {
+    background-color: #374151;
 }
 
 body.modo-escuro td {
@@ -237,4 +395,31 @@ body.modo-escuro .btn-tema {
 
 body.modo-escuro .btn-tema:hover {
     background-color: #374151;
+}
+
+.pomodoro-modo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.pomodoro-modo select {
+    padding: 6px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: #111827;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+body.modo-escuro .pomodoro-modo select {
+    background-color: #262626;
+    color: #f3f4f6;
+    border-color: #4b5563;
 }

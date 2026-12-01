@@ -38,7 +38,23 @@
             Atenção: o orçamento atingiu ou ultrapassou 80% do limite!
         </div>
     </div>
-
+    <section class="pomodoro-box">
+        <h2>Cronômetro Pomodoro</h2>
+    <div class="pomodoro-modo">
+        <label for="seletor-duracao-pomodoro">Duração:</label>
+        <select id="seletor-duracao-pomodoro">
+            <option value="1500" selected>25:00 (Foco padrão)</option>
+            <option value="60">01:00 (Teste rápido)</option>
+        </select>
+    </div>
+    <div id="pomodoro-display" class="pomodoro-display">25:00</div>
+    <div class="pomodoro-acoes">
+        <button type="button" id="btn-iniciar">Iniciar</button>
+        <button type="button" id="btn-pausar">Pausar</button>
+        <button type="button" id="btn-resetar">Resetar</button>
+    </div>
+            <p id="pomodoro-ciclos" class="pomodoro-ciclos">Ciclos concluídos: 0</p>
+    </section>
 
 
     <table>
